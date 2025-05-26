@@ -1,0 +1,9 @@
+body {
+    margin: 0;
+    background-image: url("./assets/interior-del-restaurante.jpg");
+    position: relative;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-size: cover;
+    height: 100vh;
+}

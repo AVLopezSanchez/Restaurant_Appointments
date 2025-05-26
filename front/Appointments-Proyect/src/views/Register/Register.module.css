@@ -1,0 +1,45 @@
+.errorText {
+    font-size: 0.7em;
+    margin: 0;
+    color: rgb(25, 0, 255);
+    margin-bottom: 5px;
+}
+
+.container {
+    margin-top: 50px;
+    font-family: "Aladin", system-ui;
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: 0.7px;
+    font-size: 1.5em;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+form {
+    width: 600px;
+    background-color: brown;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+input {
+    margin: 0 0 10px 0;
+    width: 100%;
+    height: 20px;
+    border-radius: 5px;
+}
+
+button {
+    width: 100px;
+    margin-left: 200px;
+    height: 30px;
+    font-family: "Aladin", system-ui;
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: 0.7px;
+    font-size: 0.7em;
+    background-color: rgb(236, 134, 134);
+}

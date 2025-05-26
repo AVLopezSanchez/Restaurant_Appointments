@@ -8,41 +8,43 @@
 
 // Implementar una función que reciba el id de un turno específico y una vez identificado el turno correspondiente, cambiar su estado a “cancelled”.
 import AppointmentDto from "../dtos/appointmentDto";
-import { IAppointment, Status } from "../interface/IAppointment";
+import { appointmentRepository } from "../repositories/appointmentRepository";
 import { getUserByIdService } from "./userService";
+import { Appointment } from "../entities/appointmentEntities";
+import { Status } from "../interface/IAppointment";
+import { CustonmError } from "../utils/customErrors";
 
-const appointments: IAppointment[] = [];
-let identificador: number = 1;
-
-export const getAppointmentService = async (): Promise<IAppointment[]> => {
+export const getAppointmentService = async (): Promise<Appointment[]> => {
+    const appointments: Appointment[] = await appointmentRepository.find();
+    if (appointments.length === 0) throw new CustonmError(404, "No se encontraron turnos agendados");
     return appointments;
 };
 
-export const getAppointmentByIdSevice = async (id: number): Promise<IAppointment> => {
-    const findAppointment = appointments.find((appointment) => appointment.id === id);
+export const getAppointmentByIdSevice = async (id: number): Promise<Appointment> => {
+    const findAppointment: Appointment | null = await appointmentRepository.findOneBy({ id });
     if (!findAppointment) throw Error(`Turno con Id: ${id} no encontrado`);
     return findAppointment;
 };
 
-export const newAppointmentService = async (data: AppointmentDto): Promise<IAppointment> => {
-    const userFound = await getUserByIdService(data.userId);
-    const appointmentFound = appointments.find(
-        (app) => app.userId === data.userId && app.time === data.time && new Date(app.date.getTime()) === new Date(data.date.getTime())
-    );
-    if (appointmentFound) throw Error("El turno que se esta intentando crear ya fue creado");
-    const newAppointment: IAppointment = {
-        id: identificador,
-        date: new Date(data.date),
+export const newAppointmentService = async (data: AppointmentDto): Promise<Appointment> => {
+    await getUserByIdService(data.userId);
+    await appointmentRepository.validateExistingAppointment(data.userId, data.time, data.date);
+    appointmentRepository.validtateAllowAppointment(data.date, data.time);
+
+    const newAppointment: Appointment = appointmentRepository.create({
+        date: data.date,
         time: data.time,
-        status: Status.active,
-        userId: userFound?.id || 0,
-    };
-    appointments.push(newAppointment);
-    identificador++;
+        user: {
+            id: data.userId,
+        },
+    });
+    await appointmentRepository.save(newAppointment);
     return newAppointment;
 };
 
 export const cancellAppointmentService = async (id: number): Promise<void> => {
-    const appointmentFound = await getAppointmentByIdSevice(id);
+    const appointmentFound: Appointment | null = await appointmentRepository.findOneBy({ id });
+    if (!appointmentFound) throw new CustonmError(400, `El appointment con id ${id} no fue encontrado`);
     appointmentFound.status = Status.canselled;
+    await appointmentRepository.save(appointmentFound);
 };
