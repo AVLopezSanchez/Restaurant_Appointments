@@ -3,7 +3,7 @@ import stayles from "./Turno.module.css";
 const Turno = ({ id, date, time, status }) => {
     return (
         <div className={stayles.container}>
-            <h3>Turno: {id}</h3>
+            <h3 className={stayles.title3}>Turno: {id}</h3>
             <div className={stayles.info}>
                 <h4 className={stayles.valores}>Dia: {date}</h4>
                 <h4 className={stayles.valores}>Hora: {time}</h4>

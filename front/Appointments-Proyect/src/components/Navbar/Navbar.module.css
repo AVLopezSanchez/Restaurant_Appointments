@@ -1,4 +1,4 @@
-img {
+.image {
     width: 80px;
     border-radius: 100%;
     position: absolute;
@@ -20,7 +20,7 @@ img {
     text-decoration-style: none;
 }
 
-span {
+.enlaces {
     font-family: "Aladin", system-ui;
     font-weight: 400;
     font-style: normal;

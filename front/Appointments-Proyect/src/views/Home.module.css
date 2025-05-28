@@ -1,0 +1,48 @@
+.container {
+    font-family: "Aladin", system-ui;
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: 0.7px;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.title1 {
+    margin-top: 30px;
+    font-size: 3em;
+    display: flex;
+    justify-content: center;
+}
+
+.title3 {
+    font-size: 2em;
+    display: flex;
+    justify-content: center;
+}
+
+.info {
+    background-color: rgb(129, 44, 5, 0.7);
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.7);
+    padding: 20px 0 20px 0;
+    width: 800px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+}
+
+.image {
+    position: relative;
+    width: 200px;
+    border-radius: 100%;
+    margin-top: 20px;
+}
+
+.parraff {
+    width: 500px;
+    text-align: justify;
+    font-size: 1.2em;
+    margin-right: 60px;
+}
