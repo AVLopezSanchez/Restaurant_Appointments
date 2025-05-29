@@ -3,9 +3,11 @@ import { registerValidateForms } from "../../helpers/validatesForms";
 import { useFormik } from "formik";
 import axios from "axios";
 import Swal from "sweetalert2";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Register = () => {
+    const navigate = useNavigate();
+
     const formik = useFormik({
         initialValues: {
             name: "",
@@ -36,6 +38,9 @@ const Register = () => {
                             title: "Usuario registrado correctamente",
                         });
                     }
+                })
+                .then(() => {
+                    navigate("/iniciarsesion");
                 })
                 .catch((err) => {
                     if (err.response.data.error.includes("email")) {

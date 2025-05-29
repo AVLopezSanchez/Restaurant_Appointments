@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -15,77 +15,14 @@ export const AuthProvider = ({ children }) => {
 
     const navigate = useNavigate();
 
-    useEffect(() => {
-        const initializeAuth = async () => {
-            const storedUser = localStorage.getItem("user");
-            if (storedUser) {
-                const user = JSON.parse(storedUser);
-                setAuthState((prev) => ({ ...prev, user, loading: true }));
-
-                try {
-                    const { data } = await axios.get(`http://localhost:3000/users/${user.id}`);
-                    setAuthState((prev) => ({
-                        ...prev,
-                        appointments: data.data.appointments || [],
-                        loading: false,
-                        initialized: true,
-                    }));
-                    localStorage.setItem("appointments", JSON.stringify(data.data.appointments || []));
-                } catch (err) {
-                    console.log(err);
-                }
-            } else {
-                setAuthState((prev) => ({ ...prev, initialized: true }));
-            }
-        };
-
-        initializeAuth();
-    }, []);
-
-    const login = async (userData) => {
-        try {
-            localStorage.setItem("user", JSON.stringify(userData));
-            const { data } = await axios.get(`http://localhost:3000/users/${userData.id}`);
-
-            setAuthState({
-                user: userData,
-                appointments: data.data.appointments || [],
-                loading: false,
-                error: null,
-                initialized: true,
-            });
-
-            localStorage.setItem("appointments", JSON.stringify(data.data?.appointments || []));
-        } catch (err) {
-            setAuthState((prev) => ({
-                ...prev,
-                error: "Error al cargar los turnos",
-                loading: false,
-            }));
-            throw err;
-        }
-    };
-
-    const logout = () => {
-        setAuthState({
-            user: null,
-            appointments: [],
-            loading: false,
-            error: null,
-            initialized: true,
-        });
-        localStorage.removeItem("user");
-        localStorage.removeItem("appointments");
-        navigate("/");
-    };
-
-    const fetchUserAppointments = async (userId) => {
+    // 1. Usar useCallback para fetchUserAppointments
+    const fetchUserAppointments = useCallback(async (userId) => {
         if (!userId) return;
 
         setAuthState((prev) => ({ ...prev, loading: true, error: null }));
         try {
             const { data } = await axios.get(`http://localhost:3000/users/${userId}`);
-            const appointments = data.data?.appointments || [];
+            const appointments = data.data.appointments || [];
             setAuthState((prev) => ({
                 ...prev,
                 appointments,
@@ -101,7 +38,71 @@ export const AuthProvider = ({ children }) => {
             }));
             throw err;
         }
+    }, []);
+
+    useEffect(() => {
+        const initializeAuth = async () => {
+            const storedUser = localStorage.getItem("user");
+            if (storedUser) {
+                const user = JSON.parse(storedUser);
+                setAuthState((prev) => ({ ...prev, user, loading: true }));
+
+                try {
+                    await fetchUserAppointments(user.id);
+                    setAuthState((prev) => ({
+                        ...prev,
+                        loading: false,
+                        initialized: true,
+                    }));
+                } catch (err) {
+                    console.log(err);
+                    setAuthState((prev) => ({
+                        ...prev,
+                        loading: false,
+                        initialized: true,
+                    }));
+                }
+            } else {
+                setAuthState((prev) => ({ ...prev, initialized: true }));
+            }
+        };
+
+        initializeAuth();
+    }, [fetchUserAppointments]);
+
+    const login = async (userData) => {
+        try {
+            localStorage.setItem("user", JSON.stringify(userData));
+            await fetchUserAppointments(userData.id);
+
+            setAuthState({
+                user: userData,
+                loading: false,
+                error: null,
+                initialized: true,
+            });
+        } catch (err) {
+            setAuthState((prev) => ({
+                ...prev,
+                error: "Error al cargar los turnos",
+                loading: false,
+            }));
+            throw err;
+        }
     };
+
+    const logout = useCallback(() => {
+        setAuthState({
+            user: null,
+            appointments: [],
+            loading: false,
+            error: null,
+            initialized: true,
+        });
+        localStorage.removeItem("user");
+        localStorage.removeItem("appointments");
+        navigate("/");
+    }, [navigate]);
 
     return (
         <AuthContext.Provider
