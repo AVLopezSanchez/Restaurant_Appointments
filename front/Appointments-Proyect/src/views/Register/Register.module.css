@@ -42,7 +42,7 @@ input {
     border-radius: 5px;
 }
 
-button {
+.button {
     width: 100px;
     margin-left: 150px;
     height: 30px;
@@ -52,4 +52,15 @@ button {
     letter-spacing: 0.7px;
     font-size: 0.7em;
     background-color: rgb(236, 134, 134);
+}
+
+.title3 {
+    font-size: 0.8em;
+    text-decoration: none;
+    color: black;
+}
+
+.link {
+    color: rgb(117, 117, 240);
+    text-decoration: none;
 }

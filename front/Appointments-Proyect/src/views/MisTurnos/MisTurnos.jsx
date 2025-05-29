@@ -1,33 +1,34 @@
 import Turno from "../../components/Turno/Turno";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import styles from "./MisTurnos.module.css";
-import axios from "axios";
-import TurnosForm from "../../components/TurnosForm/TurnosForm";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../AuthContext";
 
-function MisTurnos({ userId }) {
-    const [apointmentsList, setappointmetsList] = useState([]);
+function MisTurnos() {
+    const { user, appointments, loading, error, fetchUserAppointments } = useAuth();
+    const navigate = useNavigate();
 
     useEffect(() => {
-        axios
-            .get(`http://localhost:3000/users/${userId}`)
-            .then(({ data }) => {
-                console.log(data);
-                setappointmetsList(data.data.appointments);
-            })
-            .catch((err) => console.log(err));
-    }, [userId]);
+        if (!user) {
+            navigate("/");
+        } else {
+            if (appointments.length === 0) {
+                fetchUserAppointments(user.id);
+            }
+        }
+    }, [user, navigate, fetchUserAppointments, appointments.length]);
+
+    if (loading) return <div className={styles.containerTotal}>Cargando...</div>;
+    if (error) return <div className={styles.containerTotal}>{error}</div>;
 
     return (
         <div className={styles.containerTotal}>
-            <TurnosForm />
             <div className={styles.contend}>
                 <h2 className={styles.titles2}>Turnos</h2>
                 <h3 className={styles.titles3}>Lista de turnos agendados</h3>
                 <div className={styles.container}>
-                    {apointmentsList.length > 0 ? (
-                        apointmentsList.map((turno) => (
-                            <Turno key={turno.id} id={turno.id} date={turno.date} time={turno.time} status={turno.status} />
-                        ))
+                    {appointments.length > 0 ? (
+                        appointments.map((turno) => <Turno key={turno.id} id={turno.id} date={turno.date} time={turno.time} status={turno.status} />)
                     ) : (
                         <h4>No hay turnos agendados</h4>
                     )}

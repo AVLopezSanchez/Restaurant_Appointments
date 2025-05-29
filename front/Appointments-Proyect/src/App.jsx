@@ -4,27 +4,24 @@ import Register from "./views/Register/Register";
 import Login from "./views/Login/Login";
 import ToDo from "./components/ToDo/ToDo";
 import NavBar from "./components/Navbar/Navbar";
-import { Routes, Route } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import TurnosForm from "./components/TurnosForm/TurnosForm";
+import { useAuth } from "./AuthContext";
 
 function App() {
-    const [user, setUser] = useState(false);
-
-    useEffect(() => {
-        const userJson = localStorage.getItem("user");
-        const user = JSON.parse(userJson);
-        if (user) setUser(user.id);
-    }, [user]);
+    const { user } = useAuth();
 
     return (
         <>
             <NavBar />
             <Routes>
-                <Route path="" element={<Home />}></Route>
+                <Route path="/" element={<Home />}></Route>
                 <Route path="/quehacer" element={<ToDo />}></Route>
-                <Route path="/registro" element={<Register />}></Route>
-                <Route path="/iniciarsesion" element={<Login />}></Route>
-                <Route path="/misturnos" element={<MisTurnos userId={user} />}></Route>
+                <Route path="/registro" element={!user ? <Register /> : <Navigate to="/misturnos" />}></Route>
+                <Route path="/iniciarsesion" element={!user ? <Login /> : <Navigate to="/misturnos" />}></Route>
+                <Route path="/misturnos" element={user ? <MisTurnos /> : <Navigate to="/iniciarsesion" />}></Route>
+                <Route path="/agregarturnos" element={user ? <TurnosForm /> : <Navigate to="/iniciarsesion" />}></Route>
+                <Route path="*" element={<Navigate to="/" />}></Route>
             </Routes>
         </>
     );

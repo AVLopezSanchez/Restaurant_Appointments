@@ -1,8 +1,14 @@
 import styles from "./Navbar.module.css";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../AuthContext";
 
 const NavBar = () => {
-    const location = useLocation();
+    const { user, logout } = useAuth();
+
+    const handleLogout = () => {
+        logout();
+    };
+
     return (
         <div className={styles.header}>
             <img className={styles.image} src="../../../SoGood.png"></img>
@@ -13,23 +19,28 @@ const NavBar = () => {
                 <Link className={styles.enlaces} to="/quehacer">
                     ¿Como Empezar?
                 </Link>
-                {location.pathname === "/misturnos" ? null : (
+                {!user ? (
                     <Link className={styles.enlaces} to="/iniciarsesion">
                         Iniciar Sesión
                     </Link>
-                )}
-                {location.pathname === "/misturnos" ? null : (
+                ) : null}
+                {!user ? (
                     <Link className={styles.enlaces} to="/registro">
                         Registro
                     </Link>
-                )}
-                {location.pathname === "/misturnos" ? (
+                ) : null}
+                {user ? (
                     <Link className={styles.enlaces} to="/misturnos">
                         Mis Turnos
                     </Link>
                 ) : null}
-                {location.pathname === "/misturnos" ? (
-                    <Link className={styles.enlaces} to="">
+                {user ? (
+                    <Link className={styles.enlaces} to="/agregarturnos">
+                        +Turnos
+                    </Link>
+                ) : null}
+                {user ? (
+                    <Link onClick={handleLogout} className={styles.enlaces} to="">
                         Cerrar Secion{" "}
                     </Link>
                 ) : null}

@@ -3,10 +3,12 @@ import { useFormik } from "formik";
 import styles from "../Register/Register.module.css";
 import axios from "axios";
 import Swal from "sweetalert2";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../AuthContext";
 
 const Login = () => {
     const navigate = useNavigate();
+    const { login } = useAuth();
     const formik = useFormik({
         initialValues: {
             username: "",
@@ -22,7 +24,7 @@ const Login = () => {
                 .post("http://localhost:3000/users/login", values)
                 .then((res) => {
                     if (res.status === 200) {
-                        localStorage.setItem("user", JSON.stringify(res.data.user));
+                        login(res.data.user);
                         Swal.fire({
                             icon: "success",
                             title: "Usuario inicio secion correctamente",
@@ -50,7 +52,7 @@ const Login = () => {
     return (
         <div className={styles.container}>
             <form className={styles.formulario} onSubmit={formik.handleSubmit}>
-                <h1>Iniciar Sesión</h1>
+                <h1 className={styles.title1}>Iniciar Sesión</h1>
                 <div>
                     <label>Nombre de Usuario</label>
                     <input
@@ -77,9 +79,21 @@ const Login = () => {
                     {formik.errors.password && <p className={styles.errorText}>{formik.errors.password}</p>}
                 </div>
 
-                <button type="submit" disabled={Object.keys(formik.errors).length > 0 || !formik.values.username || !formik.values.password}>
+                <button
+                    className={styles.button}
+                    type="submit"
+                    disabled={Object.keys(formik.errors).length > 0 || !formik.values.username || !formik.values.password}
+                >
                     Enviar
                 </button>
+                <h3 className={styles.title3}>
+                    No tienes cuenta?{" "}
+                    {
+                        <Link className={styles.link} to="/registro">
+                            Registrate
+                        </Link>
+                    }
+                </h3>
             </form>
         </div>
     );

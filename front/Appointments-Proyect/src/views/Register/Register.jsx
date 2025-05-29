@@ -3,6 +3,7 @@ import { registerValidateForms } from "../../helpers/validatesForms";
 import { useFormik } from "formik";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { Link } from "react-router-dom";
 
 const Register = () => {
     const formik = useFormik({
@@ -152,6 +153,7 @@ const Register = () => {
                 </div>
 
                 <button
+                    className={styles.button}
                     type="submit"
                     disabled={
                         Object.keys(formik.errors).length > 0 ||
@@ -165,6 +167,14 @@ const Register = () => {
                 >
                     Enviar
                 </button>
+                <h3 className={styles.title3}>
+                    Ya tienes cuenta?{" "}
+                    {
+                        <Link className={styles.link} to="/iniciarsesion">
+                            Inicia Sesion
+                        </Link>
+                    }
+                </h3>
             </form>
         </div>
     );

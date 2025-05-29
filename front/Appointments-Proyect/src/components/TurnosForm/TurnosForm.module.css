@@ -20,6 +20,13 @@
     align-items: center;
 }
 
+.title1 {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    font-size: 1.3em;
+}
+
 .errorText {
     font-size: 0.7em;
     margin: 0;
@@ -35,7 +42,7 @@ input {
     border-radius: 5px;
 }
 
-button {
+.button {
     width: 100px;
     margin-left: 150px;
     height: 30px;
